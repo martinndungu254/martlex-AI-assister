@@ -1,0 +1,472 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --g1:#00ff88;--g2:#00cc55;--g3:#009933;
+  --bg:#030f06;--bg2:#071a0c;--bg3:#0d2914;
+  --border:#1a4d2a;--text:#e0ffe8;--muted:#6bba85;
+  --mode:dark;
+}
+.light-mode{
+  --bg:#f0fff4;--bg2:#e6f7ed;--bg3:#d4f0de;
+  --border:#a3d9b5;--text:#0d2914;--muted:#3a7d55;
+}
+#app{background:var(--bg);color:var(--text);font-family:var(--font-sans);min-height:640px;display:flex;flex-direction:column;border-radius:12px;overflow:hidden;border:1px solid var(--border);position:relative;transition:background .3s,color .3s}
+#logo-bg{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:110px;font-weight:900;color:rgba(0,255,136,0.04);letter-spacing:8px;pointer-events:none;z-index:0;user-select:none;white-space:nowrap}
+header{background:var(--bg2);border-bottom:1px solid var(--border);padding:10px 14px;display:flex;align-items:center;gap:10px;z-index:2;flex-wrap:wrap}
+.logo-circle{width:34px;height:34px;border-radius:50%;background:var(--g3);border:2px solid var(--g1);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;color:#000;flex-shrink:0}
+header h1{font-size:14px;font-weight:500;color:var(--g1)}
+header span.sub{font-size:10px;color:var(--muted)}
+.status-dot{width:7px;height:7px;border-radius:50%;background:var(--g1);animation:pulse 2s infinite;flex-shrink:0}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+.hdr-right{margin-left:auto;display:flex;align-items:center;gap:8px}
+#weather-pill{font-size:11px;color:var(--muted);background:var(--bg3);border:1px solid var(--border);padding:3px 9px;border-radius:12px;cursor:pointer}
+#weather-pill span{color:var(--g1);font-weight:500}
+#theme-btn{background:transparent;border:1px solid var(--border);color:var(--muted);padding:3px 8px;border-radius:8px;cursor:pointer;font-size:12px;transition:.15s}
+#theme-btn:hover{border-color:var(--g2);color:var(--g1)}
+#tabs{display:flex;background:var(--bg2);border-bottom:1px solid var(--border);z-index:2;overflow-x:auto}
+#tabs::-webkit-scrollbar{height:2px}
+.tab{padding:8px 12px;font-size:11px;cursor:pointer;color:var(--muted);border-bottom:2px solid transparent;white-space:nowrap;transition:.2s}
+.tab.active{color:var(--g1);border-color:var(--g1)}
+#main{display:flex;flex:1;z-index:1;min-height:0}
+#sidebar{width:200px;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow-y:auto;flex-shrink:0}
+#sidebar::-webkit-scrollbar{width:3px}
+.section-label{font-size:9px;color:var(--muted);padding:8px 10px 3px;text-transform:uppercase;letter-spacing:1px}
+.goal-item{padding:6px 10px;cursor:pointer;transition:.15s}
+.goal-item:hover{background:var(--bg3)}
+.goal-text{font-size:11px;color:var(--text)}
+.goal-sub{font-size:9px;color:var(--muted)}
+.progress-bar{height:3px;background:var(--border);border-radius:2px;margin:3px 10px 1px}
+.progress-fill{height:100%;border-radius:2px;background:var(--g2);transition:width .4s}
+#pomo-mini{margin:8px 10px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:8px;text-align:center}
+#pomo-mini-time{font-size:18px;font-weight:500;color:var(--g1);font-variant-numeric:tabular-nums}
+#pomo-mini-label{font-size:9px;color:var(--muted);margin-bottom:5px}
+.pomo-btns{display:flex;gap:4px;justify-content:center}
+.pomo-btn{font-size:10px;padding:3px 8px;border-radius:5px;cursor:pointer;border:1px solid var(--border);background:var(--bg2);color:var(--muted);transition:.15s}
+.pomo-btn:hover{border-color:var(--g2);color:var(--g1)}
+.pomo-btn.active{background:var(--g3);border-color:var(--g1);color:var(--g1)}
+#quote-bar{background:var(--bg3);border-bottom:1px solid var(--border);padding:6px 14px;font-size:11px;color:var(--muted);font-style:italic;display:flex;align-items:center;gap:8px;z-index:2;min-height:32px}
+#quote-text{flex:1}
+#quote-refresh{cursor:pointer;color:var(--g1);font-size:13px;flex-shrink:0;background:none;border:none}
+.view{display:none;flex:1;flex-direction:column;overflow:hidden}
+.view.visible{display:flex}
+#messages{flex:1;overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:8px}
+#messages::-webkit-scrollbar{width:3px}
+#messages::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+.msg{max-width:82%;padding:9px 13px;border-radius:10px;font-size:12px;line-height:1.6}
+.msg.ai{background:var(--bg3);border:1px solid var(--border);color:var(--text);align-self:flex-start;border-bottom-left-radius:2px}
+.msg.user{background:var(--g3);border:1px solid var(--g2);color:#fff;align-self:flex-end;border-bottom-right-radius:2px}
+.msg-meta{font-size:9px;color:var(--muted);margin-top:3px}
+.ai-label{font-size:9px;color:var(--g1);margin-bottom:2px;font-weight:500}
+.chips{display:flex;flex-wrap:wrap;gap:4px;padding:6px 10px}
+.chip{font-size:10px;padding:3px 9px;border-radius:10px;background:var(--bg3);border:1px solid var(--border);color:var(--muted);cursor:pointer;transition:.15s}
+.chip:hover{border-color:var(--g2);color:var(--g1)}
+#input-row{padding:8px 10px;border-top:1px solid var(--border);background:var(--bg2);display:flex;gap:6px;align-items:flex-end}
+#user-input{flex:1;background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:7px 10px;color:var(--text);font-size:12px;resize:none;height:36px;max-height:90px;font-family:inherit;outline:none;transition:.15s}
+#user-input:focus{border-color:var(--g2)}
+#user-input::placeholder{color:var(--muted)}
+#send-btn{background:var(--g3);border:1px solid var(--g1);color:var(--g1);padding:0 12px;height:36px;border-radius:8px;cursor:pointer;font-size:16px;transition:.15s}
+#send-btn:hover{background:var(--g2);color:#000}
+#mic-btn{background:transparent;border:1px solid var(--border);color:var(--muted);padding:0 10px;height:36px;border-radius:8px;cursor:pointer;font-size:12px;transition:.15s;white-space:nowrap}
+#mic-btn:hover{border-color:var(--g2);color:var(--g1)}
+#mic-btn.recording{border-color:var(--g1);color:var(--g1);animation:pulse 1s infinite}
+.task-panel{padding:8px 10px;display:flex;flex-direction:column;gap:5px;flex:1;overflow-y:auto}
+.task-row{display:flex;align-items:center;gap:7px;padding:6px 8px;background:var(--bg3);border-radius:6px;border:1px solid var(--border);cursor:pointer;transition:.15s}
+.task-row:hover{border-color:var(--border)}
+.task-row.done .task-name{text-decoration:line-through;color:var(--muted)}
+.task-check{width:14px;height:14px;border-radius:3px;border:1px solid var(--muted);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:9px;color:var(--g1);transition:.2s}
+.task-row.done .task-check{background:var(--g3);border-color:var(--g1)}
+.task-name{font-size:11px;flex:1}
+.tag{font-size:8px;padding:1px 5px;border-radius:8px;background:var(--bg2);border:1px solid var(--border);color:var(--muted)}
+.del-btn{font-size:11px;color:var(--muted);background:none;border:none;cursor:pointer;padding:0 2px;opacity:.5;transition:.15s}
+.del-btn:hover{opacity:1;color:#ff5555}
+.stat-row{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;padding:8px 10px}
+.stat{background:var(--bg3);border:1px solid var(--border);border-radius:7px;padding:7px;text-align:center}
+.stat-num{font-size:18px;font-weight:500;color:var(--g1)}
+.stat-lbl{font-size:9px;color:var(--muted);margin-top:1px}
+#add-task-row{padding:8px 10px;display:flex;gap:5px;border-top:1px solid var(--border)}
+#new-task-input{flex:1;background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:6px 9px;color:var(--text);font-size:11px;outline:none;font-family:inherit}
+#new-task-input:focus{border-color:var(--g2)}
+#new-task-input::placeholder{color:var(--muted)}
+.add-btn{background:var(--g3);border:1px solid var(--g1);color:var(--g1);padding:5px 10px;border-radius:6px;cursor:pointer;font-size:11px}
+.month-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;padding:8px 10px}
+.cal-day{aspect-ratio:1;background:var(--bg3);border-radius:3px;display:flex;align-items:center;justify-content:center;font-size:9px;color:var(--muted);border:1px solid var(--border)}
+.cal-day.today{border-color:var(--g1);color:var(--g1);font-weight:500}
+.cal-day.done-day{background:rgba(0,153,51,0.3);color:var(--g1);border-color:var(--g2)}
+.cal-day.future{color:var(--border)}
+.obj-list{padding:6px 10px;display:flex;flex-direction:column;gap:7px;overflow-y:auto;flex:1}
+.obj-card{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:9px 11px}
+.obj-header{display:flex;align-items:center;gap:7px;margin-bottom:6px}
+.obj-pct{margin-left:auto;font-size:11px;color:var(--g1)}
+.obj-name{font-size:11px;color:var(--text)}
+.obj-bar{height:4px;background:var(--border);border-radius:2px}
+.obj-fill{height:100%;border-radius:2px;background:linear-gradient(90deg,var(--g3),var(--g1));transition:width .5s}
+.pomo-view{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px}
+.pomo-ring{width:160px;height:160px;position:relative}
+.pomo-ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.pomo-ring circle{fill:none;stroke-width:10}
+.ring-bg{stroke:var(--border)}
+#ring-prog{stroke:var(--g1);stroke-linecap:round;transition:stroke-dashoffset .5s}
+.pomo-center{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center}
+#pomo-time{font-size:26px;font-weight:500;color:var(--g1);font-variant-numeric:tabular-nums}
+#pomo-phase{font-size:10px;color:var(--muted);margin-top:2px}
+.pomo-controls{display:flex;gap:8px}
+.p-btn{padding:7px 18px;border-radius:8px;cursor:pointer;font-size:12px;border:1px solid var(--border);background:var(--bg3);color:var(--text);transition:.15s}
+.p-btn:hover{border-color:var(--g2);color:var(--g1)}
+.p-btn.primary{background:var(--g3);border-color:var(--g1);color:var(--g1)}
+.pomo-sessions{display:flex;gap:5px}
+.pomo-dot{width:10px;height:10px;border-radius:50%;background:var(--border);border:1px solid var(--border)}
+.pomo-dot.done{background:var(--g1);border-color:var(--g2)}
+.pomo-settings{display:flex;gap:10px;font-size:11px;color:var(--muted)}
+.pomo-settings label{display:flex;align-items:center;gap:4px}
+.pomo-settings input{width:40px;background:var(--bg3);border:1px solid var(--border);border-radius:4px;padding:2px 5px;color:var(--text);font-size:11px;text-align:center;outline:none}
+.weather-view{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px}
+.weather-card{background:var(--bg3);border:1px solid var(--border);border-radius:12px;padding:20px 30px;text-align:center;width:100%;max-width:280px}
+.w-icon{font-size:48px;margin-bottom:6px}
+.w-city{font-size:12px;color:var(--muted);margin-bottom:2px}
+.w-temp{font-size:36px;font-weight:500;color:var(--g1)}
+.w-desc{font-size:12px;color:var(--text);margin-top:4px;text-transform:capitalize}
+.w-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px;width:100%;max-width:280px}
+.w-stat{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:8px;text-align:center}
+.w-stat-val{font-size:14px;font-weight:500;color:var(--g1)}
+.w-stat-lbl{font-size:9px;color:var(--muted);margin-top:2px}
+.w-refresh{padding:6px 16px;border-radius:7px;cursor:pointer;font-size:11px;border:1px solid var(--g2);background:var(--bg3);color:var(--g1);margin-top:4px}
+.spinner{display:inline-block;width:7px;height:7px;border:1.5px solid var(--border);border-top-color:var(--g1);border-radius:50%;animation:spin .6s linear infinite;margin-right:5px}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+
+<div id="app">
+  <div id="logo-bg">MARTLEX</div>
+  <header>
+    <div class="logo-circle">MX</div>
+    <div><h1>Martlex Assistant</h1><span class="sub" id="greeting">Loading...</span></div>
+    <div class="hdr-right">
+      <div id="weather-pill" onclick="switchTab('weather')">🌤 <span id="hdr-temp">--°C</span></div>
+      <button id="theme-btn" onclick="toggleTheme()">☀ Light</button>
+      <div class="status-dot"></div>
+    </div>
+  </header>
+
+  <div id="quote-bar">
+    <span id="quote-text">Loading inspiration...</span>
+    <button id="quote-refresh" onclick="newQuote()">↻</button>
+  </div>
+
+  <div id="tabs">
+    <div class="tab active" onclick="switchTab('chat')">💬 Chat</div>
+    <div class="tab" onclick="switchTab('tasks')">✅ Tasks</div>
+    <div class="tab" onclick="switchTab('goals')">🎯 Goals</div>
+    <div class="tab" onclick="switchTab('pomodoro')">⏱ Pomodoro</div>
+    <div class="tab" onclick="switchTab('weather')">🌤 Weather</div>
+  </div>
+
+  <div id="main">
+    <div id="sidebar">
+      <div id="pomo-mini">
+        <div id="pomo-mini-label">Focus Timer</div>
+        <div id="pomo-mini-time">25:00</div>
+        <div class="pomo-btns" style="margin-top:5px">
+          <button class="pomo-btn" id="mini-start" onclick="pomoToggle()">Start</button>
+          <button class="pomo-btn" onclick="pomoReset()">Reset</button>
+        </div>
+      </div>
+      <div class="section-label">Weekly Goals</div>
+      <div id="sidebar-goals"></div>
+    </div>
+
+    <div id="view-chat" class="view visible">
+      <div id="messages"></div>
+      <div class="chips">
+        <div class="chip" onclick="quickSend('What are my tasks for today?')">Today's tasks</div>
+        <div class="chip" onclick="quickSend('How are my weekly goals?')">Weekly progress</div>
+        <div class="chip" onclick="quickSend('What should I focus on?')">What to focus on</div>
+        <div class="chip" onclick="quickSend('Give me a productivity tip')">Productivity tip</div>
+        <div class="chip" onclick="quickSend('Motivate me!')">Motivate me</div>
+      </div>
+      <div id="input-row">
+        <button id="mic-btn" onclick="toggleMic()">🎙 Speak</button>
+        <textarea id="user-input" placeholder="Ask Martlex anything..." onkeydown="handleKey(event)" rows="1" oninput="autoResize(this)"></textarea>
+        <button id="send-btn" onclick="sendMessage()">➤</button>
+      </div>
+    </div>
+
+    <div id="view-tasks" class="view">
+      <div class="stat-row">
+        <div class="stat"><div class="stat-num" id="done-count">0</div><div class="stat-lbl">Done</div></div>
+        <div class="stat"><div class="stat-num" id="pending-count">0</div><div class="stat-lbl">Pending</div></div>
+        <div class="stat"><div class="stat-num" id="pct-count">0%</div><div class="stat-lbl">Progress</div></div>
+      </div>
+      <div class="task-panel" id="task-list"></div>
+      <div id="add-task-row">
+        <input id="new-task-input" placeholder="Add a task..." onkeydown="if(event.key==='Enter')addTask()">
+        <select id="task-tag" style="background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:5px 7px;color:var(--text);font-size:11px;outline:none">
+          <option>Work</option><option>Health</option><option>Growth</option><option>Personal</option><option>Wellness</option>
+        </select>
+        <button class="add-btn" onclick="addTask()">+ Add</button>
+      </div>
+    </div>
+
+    <div id="view-goals" class="view" style="overflow-y:auto;flex-direction:column">
+      <div class="section-label" style="padding-top:10px">April 2026 — Progress Calendar</div>
+      <div class="month-grid" id="cal-grid"></div>
+      <div class="section-label">Monthly Objectives</div>
+      <div class="obj-list" id="obj-list"></div>
+    </div>
+
+    <div id="view-pomodoro" class="view">
+      <div class="pomo-view">
+        <div class="pomo-ring">
+          <svg viewBox="0 0 100 100">
+            <circle class="ring-bg" cx="50" cy="50" r="42"/>
+            <circle id="ring-prog" cx="50" cy="50" r="42" stroke-dasharray="264" stroke-dashoffset="0"/>
+          </svg>
+          <div class="pomo-center">
+            <div id="pomo-time">25:00</div>
+            <div id="pomo-phase">Focus</div>
+          </div>
+        </div>
+        <div class="pomo-sessions" id="pomo-dots"></div>
+        <div class="pomo-controls">
+          <button class="p-btn" onclick="pomoReset()">Reset</button>
+          <button class="p-btn primary" id="pomo-main-btn" onclick="pomoToggle()">Start</button>
+          <button class="p-btn" onclick="pomoSkip()">Skip</button>
+        </div>
+        <div class="pomo-settings">
+          <label>Focus <input type="number" id="focus-min" value="25" min="1" max="60"></label>
+          <label>Break <input type="number" id="break-min" value="5" min="1" max="30"></label>
+          <label>Long Break <input type="number" id="long-min" value="15" min="1" max="60"></label>
+        </div>
+        <div style="font-size:10px;color:var(--muted);text-align:center">Completed sessions: <span id="sessions-done" style="color:var(--g1)">0</span></div>
+      </div>
+    </div>
+
+    <div id="view-weather" class="view">
+      <div class="weather-view">
+        <div class="weather-card" id="weather-main">
+          <div class="w-icon" id="w-icon">🌤</div>
+          <div class="w-city" id="w-city">Nairobi, KE</div>
+          <div class="w-temp" id="w-temp">--°C</div>
+          <div class="w-desc" id="w-desc">Fetching weather...</div>
+        </div>
+        <div class="w-grid">
+          <div class="w-stat"><div class="w-stat-val" id="w-humidity">--%</div><div class="w-stat-lbl">Humidity</div></div>
+          <div class="w-stat"><div class="w-stat-val" id="w-wind">-- km/h</div><div class="w-stat-lbl">Wind</div></div>
+          <div class="w-stat"><div class="w-stat-val" id="w-feels">--°C</div><div class="w-stat-lbl">Feels like</div></div>
+        </div>
+        <button class="w-refresh" onclick="fetchWeather()">↻ Refresh</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── Storage helpers ──
+async function save(key,val){try{await window.storage.set(key,JSON.stringify(val))}catch(e){}}
+async function load(key,def){try{const r=await window.storage.get(key);return r?JSON.parse(r.value):def}catch(e){return def}}
+
+// ── State ──
+let tasks=[];let msgs=[];let darkMode=true;
+let pomoInterval=null;let pomoRunning=false;
+let pomoPhase='focus';let pomoSecondsLeft=25*60;let pomoSessions=0;
+let synth=window.speechSynthesis;let voice=null;let micActive=false;
+let weatherData=null;
+
+const quotes=[
+  "Small steps every day lead to big results.","Your future is created by what you do today.","Focus on progress, not perfection.",
+  "Discipline is choosing between what you want now and what you want most.","One task at a time. You've got this.",
+  "The secret of getting ahead is getting started.","Energy flows where attention goes.","Make today count.",
+  "Hard work beats talent when talent doesn't work hard.","You are capable of amazing things.",
+  "Show up. Be consistent. Trust the process.","Every expert was once a beginner.",
+];
+
+const objectives=[
+  {name:"Launch side project",pct:25,icon:"💼"},
+  {name:"Save KES 20,000",pct:40,icon:"💰"},
+  {name:"Daily mindfulness 30 days",pct:60,icon:"🧘"},
+  {name:"Complete online course",pct:15,icon:"🎓"},
+];
+
+const weeklyGoals=[
+  {name:"Finish project draft",sub:"3/5 done",pct:60,icon:"🎯"},
+  {name:"Read 50 pages",sub:"20/50 pages",pct:40,icon:"📚"},
+  {name:"Exercise 4x",sub:"2/4 sessions",pct:50,icon:"🏃"},
+];
+
+// ── Init ──
+async function init(){
+  greet();
+  tasks=await load('martlex_tasks',[
+    {name:"Morning standup",done:false,tag:"Work"},
+    {name:"Review project proposal",done:false,tag:"Work"},
+    {name:"30-min workout",done:false,tag:"Health"},
+    {name:"Read 10 pages",done:false,tag:"Growth"},
+    {name:"Respond to emails",done:false,tag:"Work"},
+    {name:"Meditate 10 min",done:false,tag:"Wellness"},
+  ]);
+  darkMode=await load('martlex_dark',true);
+  applyTheme();
+  renderSidebar();
+  renderTasks();
+  renderGoals();
+  initPomo();
+  newQuote();
+  fetchWeather();
+  addMsg('ai','Hey! I\'m Martlex, your AI productivity assistant. I can manage your tasks, track your goals, run a Pomodoro timer, and answer anything you need. What\'s first?');
+  loadVoice();
+}
+
+function greet(){const h=new Date().getHours();const g=h<12?'Good morning':h<17?'Good afternoon':'Good evening';document.getElementById('greeting').textContent=`${g} — let's get it done.`;}
+
+function loadVoice(){if(!synth)return;const vs=synth.getVoices();voice=vs.find(v=>v.name.toLowerCase().includes('male')&&v.lang.startsWith('en'))||vs.find(v=>v.lang.startsWith('en'))||vs[0]||null;if(synth.onvoiceschanged!==undefined)synth.onvoiceschanged=()=>{const vs2=synth.getVoices();voice=vs2.find(v=>v.name.toLowerCase().includes('male')&&v.lang.startsWith('en'))||vs2.find(v=>v.lang.startsWith('en'))||vs2[0]||null}}
+
+function speak(t){if(!synth)return;synth.cancel();const u=new SpeechSynthesisUtterance(t.replace(/<[^>]+>/g,''));if(voice)u.voice=voice;u.rate=1.05;u.pitch=0.9;synth.speak(u);}
+
+// ── Theme ──
+function toggleTheme(){darkMode=!darkMode;applyTheme();save('martlex_dark',darkMode);}
+function applyTheme(){document.getElementById('app').classList.toggle('light-mode',!darkMode);document.getElementById('theme-btn').textContent=darkMode?'☀ Light':'🌙 Dark';}
+
+// ── Quotes ──
+function newQuote(){const q=quotes[Math.floor(Math.random()*quotes.length)];document.getElementById('quote-text').textContent='"'+q+'"';}
+
+// ── Tabs ──
+function switchTab(t){
+  const tabs=['chat','tasks','goals','pomodoro','weather'];
+  document.querySelectorAll('.tab').forEach((el,i)=>el.classList.toggle('active',tabs[i]===t));
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('visible'));
+  const el=document.getElementById('view-'+t);if(el)el.classList.add('visible');
+  if(t==='tasks')renderTasks();if(t==='goals')renderGoals();
+}
+
+// ── Sidebar ──
+function renderSidebar(){
+  const c=document.getElementById('sidebar-goals');
+  c.innerHTML=weeklyGoals.map(g=>`
+    <div class="goal-item"><span style="font-size:13px">${g.icon}</span><div><div class="goal-text">${g.name}</div><div class="goal-sub">${g.sub}</div></div></div>
+    <div class="progress-bar"><div class="progress-fill" style="width:${g.pct}%"></div></div>
+  `).join('');
+}
+
+// ── Tasks ──
+function renderTasks(){
+  const done=tasks.filter(t=>t.done).length;
+  document.getElementById('done-count').textContent=done;
+  document.getElementById('pending-count').textContent=tasks.length-done;
+  document.getElementById('pct-count').textContent=Math.round((tasks.length?done/tasks.length:0)*100)+'%';
+  document.getElementById('task-list').innerHTML=tasks.map((t,i)=>`
+    <div class="task-row${t.done?' done':''}" onclick="toggleTask(${i})">
+      <div class="task-check">${t.done?'✓':''}</div>
+      <span class="task-name">${t.name}</span>
+      <span class="tag">${t.tag}</span>
+      <button class="del-btn" onclick="event.stopPropagation();deleteTask(${i})">✕</button>
+    </div>`).join('');
+}
+function toggleTask(i){tasks[i].done=!tasks[i].done;save('martlex_tasks',tasks);renderTasks();}
+function deleteTask(i){tasks.splice(i,1);save('martlex_tasks',tasks);renderTasks();}
+function addTask(){const inp=document.getElementById('new-task-input');const tag=document.getElementById('task-tag').value;const v=inp.value.trim();if(!v)return;tasks.push({name:v,done:false,tag});inp.value='';save('martlex_tasks',tasks);renderTasks();}
+
+// ── Goals ──
+function renderGoals(){
+  const today=new Date().getDate();
+  let html='';for(let i=1;i<=30;i++){const cls=i===today?'cal-day today':i<today?'cal-day done-day':'cal-day future';html+=`<div class="${cls}">${i}</div>`;}
+  document.getElementById('cal-grid').innerHTML=html;
+  document.getElementById('obj-list').innerHTML=objectives.map(o=>`
+    <div class="obj-card">
+      <div class="obj-header"><span style="font-size:15px">${o.icon}</span><span class="obj-name">${o.name}</span><span class="obj-pct">${o.pct}%</span></div>
+      <div class="obj-bar"><div class="obj-fill" style="width:${o.pct}%"></div></div>
+    </div>`).join('');
+}
+
+// ── Pomodoro ──
+function getFocusMins(){return parseInt(document.getElementById('focus-min').value)||25;}
+function getBreakMins(){return parseInt(document.getElementById('break-min').value)||5;}
+function getLongMins(){return parseInt(document.getElementById('long-min').value)||15;}
+
+function initPomo(){pomoPhase='focus';pomoSecondsLeft=getFocusMins()*60;updatePomoDisplay();}
+function updatePomoDisplay(){
+  const m=Math.floor(pomoSecondsLeft/60),s=pomoSecondsLeft%60;
+  const ts=`${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+  document.getElementById('pomo-time').textContent=ts;
+  document.getElementById('pomo-mini-time').textContent=ts;
+  document.getElementById('pomo-phase').textContent=pomoPhase==='focus'?'Focus':'Break';
+  const total=(pomoPhase==='focus'?getFocusMins():pomoPhase==='long'?getLongMins():getBreakMins())*60;
+  const circ=264;const offset=circ*(1-pomoSecondsLeft/total);
+  document.getElementById('ring-prog').style.strokeDashoffset=offset;
+  const dots=document.getElementById('pomo-dots');
+  dots.innerHTML=Array.from({length:4},(_,i)=>`<div class="pomo-dot${i<pomoSessions%4?' done':''}"></div>`).join('');
+  document.getElementById('sessions-done').textContent=pomoSessions;
+}
+function pomoToggle(){
+  if(pomoRunning){clearInterval(pomoInterval);pomoRunning=false;document.getElementById('pomo-main-btn').textContent='Start';document.getElementById('mini-start').textContent='Start';}
+  else{pomoRunning=true;document.getElementById('pomo-main-btn').textContent='Pause';document.getElementById('mini-start').textContent='Pause';
+    pomoInterval=setInterval(()=>{
+      pomoSecondsLeft--;
+      if(pomoSecondsLeft<=0){
+        if(pomoPhase==='focus'){pomoSessions++;pomoPhase=(pomoSessions%4===0)?'long':'break';pomoSecondsLeft=(pomoPhase==='long'?getLongMins():getBreakMins())*60;speak('Focus session done! Take a break.');}
+        else{pomoPhase='focus';pomoSecondsLeft=getFocusMins()*60;speak('Break over. Back to focus!');}
+      }
+      updatePomoDisplay();
+    },1000);
+  }
+}
+function pomoReset(){clearInterval(pomoInterval);pomoRunning=false;initPomo();document.getElementById('pomo-main-btn').textContent='Start';document.getElementById('mini-start').textContent='Start';}
+function pomoSkip(){clearInterval(pomoInterval);pomoRunning=false;pomoSecondsLeft=0;document.getElementById('pomo-main-btn').textContent='Start';document.getElementById('mini-start').textContent='Start';
+  if(pomoPhase==='focus'){pomoSessions++;pomoPhase=(pomoSessions%4===0)?'long':'break';pomoSecondsLeft=(pomoPhase==='long'?getLongMins():getBreakMins())*60;}
+  else{pomoPhase='focus';pomoSecondsLeft=getFocusMins()*60;}
+  updatePomoDisplay();
+}
+
+// ── Weather ──
+async function fetchWeather(){
+  document.getElementById('w-desc').textContent='Fetching weather...';
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:200,system:'Return ONLY a JSON object, no markdown, no backticks. For Nairobi Kenya current weather estimate: {"temp":number,"feels":number,"humidity":number,"wind":number,"desc":"string","icon":"emoji"}. Use realistic Nairobi weather data (usually 18-28°C, partly cloudy).',messages:[{role:'user',content:'Give me Nairobi weather JSON now.'}]})});
+    const data=await res.json();
+    const raw=data.content?.map(c=>c.text||'').join('')||'{}';
+    const w=JSON.parse(raw.replace(/```json|```/g,'').trim());
+    document.getElementById('w-icon').textContent=w.icon||'🌤';
+    document.getElementById('w-temp').textContent=(w.temp||22)+'°C';
+    document.getElementById('w-desc').textContent=w.desc||'Partly cloudy';
+    document.getElementById('w-humidity').textContent=(w.humidity||65)+'%';
+    document.getElementById('w-wind').textContent=(w.wind||12)+' km/h';
+    document.getElementById('w-feels').textContent=(w.feels||21)+'°C';
+    document.getElementById('hdr-temp').textContent=(w.temp||22)+'°C';
+  }catch(e){document.getElementById('w-desc').textContent='Weather unavailable';document.getElementById('hdr-temp').textContent='22°C';}
+}
+
+// ── Chat ──
+function addMsg(role,text){
+  const w=document.getElementById('messages');
+  const d=document.createElement('div');d.className=`msg ${role}`;
+  const now=new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+  d.innerHTML=(role==='ai'?`<div class="ai-label">Martlex</div>`:'')+'<div>'+text+'</div><div class="msg-meta">'+now+'</div>';
+  w.appendChild(d);w.scrollTop=w.scrollHeight;
+  msgs.push({role:role==='ai'?'assistant':'user',content:text.replace(/<[^>]+>/g,'')});
+}
+function showTyping(){const w=document.getElementById('messages');const d=document.createElement('div');d.className='msg ai';d.id='typing';d.innerHTML='<div class="ai-label">Martlex</div><div><span class="spinner"></span>Thinking...</div>';w.appendChild(d);w.scrollTop=w.scrollHeight;return d;}
+async function sendMessage(){
+  const inp=document.getElementById('user-input');const txt=inp.value.trim();if(!txt)return;
+  inp.value='';inp.style.height='36px';addMsg('user',txt);const tp=showTyping();
+  const done=tasks.filter(t=>t.done).length;
+  const sys=`You are Martlex, a smart friendly 20-year-old male AI productivity assistant with a green-tech vibe. Be concise (2-3 sentences max unless listing tasks). The user has ${tasks.length} tasks today (${done} done): ${tasks.map(t=>t.name+(t.done?' [done]':'')).join(', ')}. Weekly: project draft 60%, reading 40%, exercise 50%. Monthly: side project 25%, savings 40%, mindfulness 60%. Pomodoro: ${pomoSessions} sessions done today. Date: ${new Date().toDateString()}. Be encouraging and natural.`;
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,system:sys,messages:[...msgs.slice(-8).map(m=>({role:m.role,content:m.content})),{role:'user',content:txt}]})});
+    const data=await res.json();tp.remove();
+    const reply=data.content?.map(c=>c.text||'').join('')||"I hit a snag — try again!";
+    addMsg('ai',reply);speak(reply);
+  }catch(e){tp.remove();addMsg('ai',"Connection error. Please try again!");}
+}
+function quickSend(t){document.getElementById('user-input').value=t;sendMessage();}
+function handleKey(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMessage();}}
+function autoResize(el){el.style.height='36px';el.style.height=Math.min(el.scrollHeight,90)+'px';}
+function toggleMic(){
+  const btn=document.getElementById('mic-btn');
+  if(!('webkitSpeechRecognition'in window||'SpeechRecognition'in window)){alert('Speech recognition not available in this browser.');return;}
+  if(micActive){micActive=false;btn.classList.remove('recording');btn.textContent='🎙 Speak';return;}
+  micActive=true;btn.classList.add('recording');btn.textContent='⏹ Stop';
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;const rec=new SR();rec.lang='en-US';rec.start();
+  rec.onresult=e=>{const t=e.results[0][0].transcript;document.getElementById('user-input').value=t;micActive=false;btn.classList.remove('recording');btn.textContent='🎙 Speak';sendMessage();};
+  rec.onerror=()=>{micActive=false;btn.classList.remove('recording');btn.textContent='🎙 Speak';};
+}
+
+init();
+</script>
